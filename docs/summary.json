@@ -1,0 +1,16 @@
+{
+  "source": "Synthetic demo only",
+  "demo": true,
+  "card_count": 14,
+  "purposes": {
+    "ИЖС": 12,
+    "Садоводство": 1,
+    "ДНП": 1
+  },
+  "stages": {
+    "visit": 3,
+    "ask": 7,
+    "other": 2,
+    "special": 2
+  }
+}

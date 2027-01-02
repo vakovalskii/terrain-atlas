@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Дубровицы · Участки · Демо</title>
+<meta name="description" content="Учебная карта посёлка Дубровицы с примерами участков. Спутник, объёмный рельеф и сравнение условий строительства.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-cyrillic-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="touch.css">
+<link rel="stylesheet" href="cadastre.css">
+<script defer src="listings.js"></script>
+<script defer src="vendor/maplibre-gl-csp.js"></script>
+<script defer src="atlas.js"></script>
+<script defer src="land-check.js"></script>
+<script defer src="land-panel.js"></script>
+<script defer src="cadastre.js"></script>
+<script defer src="places.js"></script>
+<script defer src="import.js"></script>
+<script defer src="compare.js"></script>
+<script defer src="avito.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-page="map">
+<header class="top">
+<button class="brand" id="home" aria-label="Участки, показать весь круг"><img src="mark.svg" alt="" width="40" height="40"><b>Участки</b></button>
+<nav id="nav" aria-label="Разделы">
+<button data-page="map" aria-current="page" data-icon="map">Карта</button>
+<button data-page="compare" data-icon="table-2"><span class="deskName">Сравнение</span><span class="phoneName">Сравнить</span></button>
+<button data-page="avito" data-icon="bookmark" aria-label="Авито">Авито<span id="inboxCount" hidden></span></button>
+<button data-page="agents" data-icon="users-round"><span class="deskName">Агентства</span><span class="phoneName">Агенты</span></button>
+<button id="savedMobile" data-action="saved" data-icon="heart" aria-pressed="false">Избранное</button>
+</nav>
+<div class="topRight">
+<a href="/phone" class="iconBtn" target="_blank" rel="noreferrer noopener" title="Открыть на телефоне" aria-label="Открыть на телефоне" id="toPhone" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></a>
+<button id="pickData" data-icon="file-check-2" class="iconBtn" data-action="importData" aria-label="Сверить сохранённую выдачу ЦИАН" title="Сверить сохранённую выдачу ЦИАН"></button>
+<button id="updated" class="subtle" data-action="info" title="Как устроена карта">Демо</button>
+<button id="saved" class="secondary" data-action="saved" aria-pressed="false" data-icon="heart">Избранное <span class="counter" id="nSaved">0</span></button>
+<button id="criteria" class="primary" aria-pressed="false" data-icon="check">До 2 км <span id="matchCount"></span></button>
+</div>
+</header>
+<main id="mapPage" class="mapPage">
+<aside id="side" aria-label="Подборка участков">
+<section id="listPane">
+<div class="sideHead">
+<div class="spread"><h1>Дубровицы</h1><span class="radius"><i data-i="circle-dashed"></i>4,5 км</span></div>
+<div class="controls"></div>
+<button class="checkShortcut" data-action="checkFilter" id="checkShortcut" aria-pressed="false"><span>Земля и сети</span><span class="checkShortcutHint">ВРИ · Газ · Вода</span></button>
+<p id="conditionLine" hidden>В пределах двух километров от центра посёлка по прямой.</p>
+<div class="spread listLabel"><span id="found" role="status"></span><label class="sort"><span class="sr">Сортировка</span><select id="sort" aria-label="Порядок участков"><option value="best">По приоритету</option><option value="recent">Сначала новые</option><option value="price">Сначала дешевле</option><option value="unit">Цена за сотку</option><option value="dist">Ближе к центру</option><option value="area">Сначала больше</option></select></label></div>
+</div>
+<div id="rows" class="scroll"></div>
+</section>
+<section id="details" hidden aria-label="Подробности выбранного участка"></section>
+</aside>
+<section id="mapArea" aria-label="Карта участков">
+<div id="map" role="region" aria-label="Демонстрационная карта Дубровиц"></div>
+<div id="flat" hidden><div id="sheet"></div></div>
+<div id="pins"></div><div id="placePins"></div><div id="levelDot" hidden></div><button id="altMark" class="surface" hidden></button>
+<div class="mapTop">
+<div id="modes" class="surface" role="group" aria-label="Вид карты">
+<button data-mode="street" aria-pressed="true" data-icon="map">Карта</button>
+<button data-mode="sat" aria-pressed="false" data-icon="satellite">Спутник</button>
+<button data-mode="height" aria-pressed="false" data-icon="mountain" title="Цвета высот и горизонтали, в том числе в 3D">Высоты</button>
+<button data-mode="3d" aria-pressed="false" data-icon="box" title="Показать высоты в 3D или вернуться к плоскому виду">3D</button>
+<button id="cadToggle" aria-pressed="false" aria-controls="cadPanel" aria-label="Кадастр · НСПД" title="Кадастр · выделить участки с номером на карте">НСПД</button>
+</div>
+<button class="iconBtn surface" id="full" title="Карта на весь экран" aria-label="Карта на весь экран" data-icon="maximize"></button>
+</div>
+<section class="surface" id="cadPanel" aria-label="Кадастровые номера" hidden></section>
+<div id="placeTools" class="surface">
+ <span id="placePrompt" role="status" hidden>Нажмите на карту</span>
+ <button id="placeAdd" type="button" aria-pressed="false">Отметить место</button>
+ <button id="placeList" type="button">Мои метки <b id="placeCount">0</b></button>
+</div>
+<div class="mapTools">
+<button class="iconBtn surface" id="north" title="Север сверху" aria-label="Север сверху" hidden><svg viewBox="0 0 26 30" width="26" height="30" aria-hidden="true"><path fill="#dd5e43" d="M13 2 6 15h14z"/><path fill="#bdcbc6" d="M13 28 6 15h14z"/></svg></button>
+<div class="zoomBox surface"><button id="plus" class="iconBtn" title="Приблизить" aria-label="Приблизить" data-icon="plus"></button><button id="minus" class="iconBtn" title="Отдалить" aria-label="Отдалить" data-icon="minus"></button></div>
+<button id="fit" class="iconBtn surface" title="Показать весь круг" aria-label="Показать весь круг" data-icon="scan"></button>
+<button id="locate" class="iconBtn surface" title="Моё местоположение" aria-label="Моё местоположение" data-icon="locate-fixed"></button>
+</div>
+<div id="heightKey" class="surface" hidden><div class="spread"><b id="heightRead">Высота над уровнем моря</b><button aria-pressed="false" title="Скрыть метки" aria-label="Скрыть метки" id="pinSwitch" data-icon="map-pin"></button></div><div class="ramp"></div><div class="stops"><span>≤120</span><span>130</span><span>140</span><span>150</span><span>160</span><span>170</span><span>180</span><span>190+ м</span></div><label id="heatControls"><span>Цвет</span><input id="heatOpacity" type="range" min="0" max="100" value="84" step="1" aria-label="Насыщенность слоя высот"><output id="heatPct" for="heatOpacity">84%</output></label><div id="hintRead">Нажмите на карту · шаг модели около 30 м</div></div>
+<div id="orbit" class="surface" hidden>
+<button id="pano3" data-action="panorama" data-icon="view">Street View</button>
+<button class="iconBtn" id="ccw" aria-label="Повернуть влево" data-icon="rotate-ccw"></button>
+<button id="tilt" title="Изменить наклон карты" data-icon="mountain">55°</button>
+<button class="iconBtn" id="cw" aria-label="Повернуть вправо" data-icon="rotate-cw"></button>
+</div>
+<button id="fineSat" class="surface" hidden data-action="satellite" data-icon="focus">Спутник крупно</button>
+<div class="mapBottom">
+<button id="legend" data-action="info" class="surface"><span class="legendRing"></span><span id="legendText">Радиус 4,5 км</span><i data-i="info"></i></button>
+<div class="credits">
+<span id="credSat" hidden><a href="https://maps.eox.at/" target="_blank" rel="noreferrer">EOX::Maps</a> · <a href="https://cloudless.eox.at/" target="_blank" rel="noreferrer">EOxCloudless</a> by <a href="https://eox.at/" target="_blank" rel="noreferrer">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2025) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a><br></span>
+<span id="cred3d" hidden><span id="buildNote">Высоты зданий оценочные · </span><a href="dem/NOTICE.txt" target="_blank" rel="noopener">Copernicus DEM GLO-30</a><br></span>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · <a href="https://maplibre.org" target="_blank" rel="noreferrer">MapLibre</a>
+</div></div>
+<div id="mapStatus" role="status" hidden></div>
+<button id="return" class="surface" hidden data-action="back" data-icon="list">Все участки</button>
+</section>
+<div class="mobHandle"><button id="showList"><i data-i="list"></i><span id="mobileCount">Участки</span></button><button id="mobFilter" data-action="filter" aria-label="Фильтр участков" data-icon="sliders-horizontal">Фильтры</button></div>
+<button id="closeList" aria-label="Вернуться к карте" class="iconBtn" data-icon="x" hidden></button>
+</main>
+<main id="comparePage" class="page" hidden>
+<div class="pageIntro">
+<div><h1>Сравнение · Демо</h1><p id="stats"></p></div>
+<div class="topActions"><button class="secondary" data-action="method" data-icon="info">Как отбирали</button><button id="favoritesCompare" class="secondary" data-action="only" aria-pressed="false" data-icon="heart">Только избранное</button></div>
+</div>
+<div class="compareControls"><div class="controls"></div><label class="sort"><select id="stage" aria-label="Этап проверки"><option value="all">Все этапы</option><option value="visit">К осмотру</option><option value="ask">Уточнить детали</option><option value="special">Особые условия</option><option value="other">Проверить ВРИ</option></select></label></div>
+<div class="phoneTools"><select id="phoneOrder" aria-label="Порядок сравнения"></select><button class="iconBtn" id="clearPair" aria-label="Сбросить выбор" data-icon="x" hidden></button><button id="phonePair" class="primary" disabled>Выбрано 0 из 2</button></div>
+<div class="tableWrap"><div id="phoneCards"></div><table><thead><tr id="th"></tr></thead><tbody id="tbody"></tbody></table><div id="emptyTable" hidden></div></div>
+<div class="tableNote">В демонстрационных карточках цены и сети вымышлены. Сумма за землю и дом рассчитана для примера с домом за 12 млн ₽, без подготовки и подключения сетей.</div>
+</main>
+<main id="avitoPage" class="scroll" hidden><div id="inbox"></div></main>
+<main id="agentsPage" hidden class="scroll"><div class="agencyInner" id="agencyInner"></div></main>
+<dialog id="modal"><div id="modalBody"></div></dialog>
+<div id="toast" class="surface" role="status" hidden></div>
+<noscript>Включите JavaScript, чтобы открыть карту и список участков.</noscript>
+</body>
+</html>
