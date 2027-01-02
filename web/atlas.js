@@ -72,7 +72,29 @@ window.makeAtlas = function makeAtlas(client){
  let map,ready=false,mode=street,items=[],selected,hot,mine,flat=false,initial=true,whenReady,frame=0;
  let lastMode='street',fitShown=true, statusTimer, photoError=false;
  let flatZoom=1,flatPan=[0,0],flatScale=1;
- let elevationData, sample=null, hidePins=false;
+ let elevationData, sample=null, hidePins=false, parcelMap;
+ function mountParcels(){
+    parcelMap=window.parcelMap({map,flat:flat?el('flat'):null,project,bounds:photoBounds});
+    client.outlines.bind(parcelMap.draw,fitParcels);
+ }
+ function fitParcels([w,s,e,n]){
+    if(!ready){whenReady=()=>fitParcels([w,s,e,n]);return}
+    const c=[Math.max(west,Math.min(east,(w+e)/2)),Math.max(south,Math.min(north,(s+n)/2))];
+    const dx=Math.max(12,(e-w)*lonScale),dy=Math.max(12,(n-s)*111413);
+    const width=wrap.clientWidth,height=wrap.clientHeight;
+    const short=height<440,top=el('cadPanel').offsetHeight?el('cadPanel').offsetTop+el('cadPanel').offsetHeight:65;
+    const pad=short?60:Math.min(top+12,height*.39);
+    const bottom=short?75:levels()?133:mode===satellite?125:94;
+    const offset=[short&&width>475?50:-10,Math.round((pad-bottom)/2)];
+    const scale=Math.min(Math.max(90,width-(short?235:94))/dx,Math.max(88,height-pad-bottom-18)/dy);
+    fitShown=false;
+    if(flat){
+       flatZoom=Math.max(.7,Math.min(180,scale/rootScale()));flatPan=[0,0];drawFlat();
+       const q=flatPoint(c);flatPan=[width/2-q.x+offset[0],height/2-q.y+offset[1]];drawFlat();return;
+    }
+    const zoom=Math.min(19.25,Math.max(9,Math.log2(scale*40075016.7*Math.cos(c[1]*Math.PI/180)/512)));
+    map.stop().easeTo({center:c,zoom:mode===model?zoom-.2:zoom,offset,duration:motion(490)});
+ }
  let heat3d=true, opacity=.84;
  function levels(){return mode==='height'||(mode===model&&heat3d)}
  function syncLayerButtons(){
@@ -163,7 +185,7 @@ window.makeAtlas = function makeAtlas(client){
     const [west,south,east,north]=grid.extent;
     const nw=flatPoint([west,north]),se=flatPoint([east,south]);
     if(hmap)Object.assign(el('sheet').style,{backgroundImage:'url(dem/elevation.png)',width:(se.x-nw.x)+'px',height:(se.y-nw.y)+'px',left:nw.x+'px',top:nw.y+'px'});
-    queue();
+    parcelMap?.position();queue();
  }
  function fallback(){
     if(flat)return;flat=true;ready=true;mapEl.hidden=true;el('flat').hidden=false;drawFlat();
@@ -176,9 +198,11 @@ window.makeAtlas = function makeAtlas(client){
       if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>6)return;
       const rect=el('flat').getBoundingClientRect(),c=flatPoint(center);
       const lng=center[0]+(e.clientX-rect.left-c.x)/lonScale/flatScale,lat=center[1]-(e.clientY-rect.top-c.y)/111413/flatScale;
-      if(!client.places.pick(lng,lat)&&mode==='height')inspectElevation(lng,lat);
+      if(client.places.pick(lng,lat))return;
+      if(mode==='height')inspectElevation(lng,lat);
+      client.outlines.pick([lng,lat]);
     };
-    whenReady?.();whenReady=null;
+    whenReady?.();whenReady=null;mountParcels();
  }
  // Keep the fitted circle below the parcel toolbar on compact maps.
  function parcelOffset(){
@@ -210,6 +234,13 @@ window.makeAtlas = function makeAtlas(client){
     if(three && !map.getTerrain()){
        if(!map.getSource('relief'))map.addSource('relief',dem);
        map.setTerrain({source:'relief',exaggeration:1});
+       // At parcel scale the initial tilt may finish before the first DEM tile.
+       // Re-anchor the camera once the surface under the centre has loaded.
+       map.once('idle',()=>{
+          if(flat||mode!==model||!map.getTerrain())return;
+          const elevation=map.queryTerrainElevation(map.getCenter());
+          if(Number.isFinite(elevation)&&Math.abs(elevation-map.getCenterElevation())>.1)map.setCenterElevation(elevation);
+       });
     } else if(!three&&map.getTerrain())map.setTerrain(null);
     map.setPaintProperty('boundary','line-color',sat?'#c5f6ac':'#138261');
     map.setPaintProperty('boundary-halo','line-color',sat?'#1a423c':'white');
@@ -237,6 +268,10 @@ window.makeAtlas = function makeAtlas(client){
     if(v===model)heat3d=true;
     if(v===satellite&&photoError){client.zoomPhoto();return}
     lastMode=mode;mode=v;display();status('');
+    if(client.outlines.visible()){
+       fitShown=false;
+       map.easeTo({pitch:v===model?54:0,bearing:v===model?-22:0,duration:motion(530)});return;
+    }
     if(selected){focus(selected);return}
     if(v===model){
        fitShown=false;
@@ -266,9 +301,9 @@ window.makeAtlas = function makeAtlas(client){
  }
  function zoomStep(dir){
     fitShown=false;
-    if(flat){const prev=flatZoom;flatZoom=Math.max(.7,Math.min(20,flatZoom*(dir>0?1.5:2/3)));flatPan=flatPan.map(x=>x*flatZoom/prev);drawFlat();return}
+    if(flat){const prev=flatZoom;flatZoom=Math.max(.7,Math.min(client.outlines.visible()?180:20,flatZoom*(dir>0?1.5:2/3)));flatPan=flatPan.map(x=>x*flatZoom/prev);drawFlat();return}
     if(!ready)return;
-    if(dir>0&&mode===satellite&&map.getZoom()>=13.6){client.zoomPhoto();return}
+    if(dir>0&&mode===satellite&&!client.outlines.visible()&&map.getZoom()>=13.6){client.zoomPhoto();return}
     map.zoomTo(map.getZoom()+dir,{duration:motion(290)});
  }
  function project(p){return flat?flatPoint(p):map.project(p)}
@@ -434,10 +469,11 @@ window.makeAtlas = function makeAtlas(client){
    maplibregl.setWorkerUrl(new URL('vendor/maplibre-gl-csp-worker.js',document.baseURI).href);
    map=new maplibregl.Map({container:mapEl,style:{version:8,sources,layers,light:{anchor:'viewport',position:[1.5,212,38],intensity:.44}},center,zoom:extent(),minZoom:9,maxZoom:20,maxPitch:70,pitchWithRotate:true,dragRotate:true,attributionControl:false,maxBounds:[[west,south],[east,north]],renderWorldCopies:false,fadeDuration:160,locale:{'Map.Title':'Карта участков','ScaleControl.Meters':'м','ScaleControl.Kilometers':'км'}});
    map.addControl(new maplibregl.ScaleControl({unit:'metric',maxWidth:88}),'bottom-left');
-   map.on('load',()=>{if(flat)return;ready=true;initial=false;queue();whenReady?.();whenReady=null});
+   map.on('load',()=>{if(flat)return;ready=true;initial=false;queue();whenReady?.();whenReady=null;mountParcels()});
    map.on('move',queue);map.on('terrain',queue);map.on('idle',queue);map.on('sourcedata',queue);
    for(const ev of ['dragstart','zoomstart','pitchstart','rotatestart'])map.on(ev,e=>{if(e.originalEvent)fitShown=false});
-   map.on('click',ev=>{if(client.places.pick(ev.lngLat.lng,ev.lngLat.lat))return;if(levels()){inspectElevation(ev.lngLat.lng,ev.lngLat.lat);return}if(selected)client.back(false)});
+   map.on('click',ev=>{if(client.places.pick(ev.lngLat.lng,ev.lngLat.lat))return;if(levels())inspectElevation(ev.lngLat.lng,ev.lngLat.lat);
+      if(!client.outlines.pick(ev.lngLat.toArray())&&!levels()&&selected)client.back(false)});
    map.on('error',e=>{
      if(e.sourceId==='view'&&mode===satellite&&!photoError){
        photoError=true;setMode(street);client.toast('Обзорный снимок недоступен. Открываю детальный вид.');client.zoomPhoto();
@@ -448,5 +484,5 @@ window.makeAtlas = function makeAtlas(client){
    setTimeout(()=>{if(initial&&!ready)fallback()},13000);
  }catch(err){fallback()}
  new ResizeObserver(resize).observe(wrap);
- return {choose,fit,focus,setMode,profileAt,resize,hover:id=>{hot=id;queue()},mode:()=>mode,position:()=>flat||!map?center:map.getCenter().toArray()};
+ return {choose,fit,focus,setMode,profileAt,resize,hover:id=>{hot=id;queue()},mode:()=>mode,position:()=>flat?[center[0]-flatPan[0]/lonScale/flatScale,center[1]+flatPan[1]/111413/flatScale]:!map?center:map.getCenter().toArray()};
 };

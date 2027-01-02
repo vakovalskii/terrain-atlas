@@ -1,6 +1,6 @@
 'use strict';
 // A compact comparison for touch screens. Both views use the same filters and evidence.
-window.landCompare=function({byId,addr,area,heart,thumb,money,unit,dist,esc,checks,badge,sourceButton,cost,dialog,icon,changeSort,toast,empty}){
+window.landCompare=function({sellerQuestions,byId,addr,area,heart,thumb,money,unit,dist,esc,checks,badge,sourceButton,cost,dialog,icon,changeSort,toast,empty}){
  const el=id=>document.getElementById(id);
  const selected=new Set();
  const list=el('phoneCards');
@@ -14,7 +14,7 @@ window.landCompare=function({byId,addr,area,heart,thumb,money,unit,dist,esc,chec
    ['Высота у метки',r=>r.alt!=null?'≈ '+r.alt+' м':'Нет данных'],
    ['До центра',r=>dist(r.dist)],
    ['Земля + дом',cost],
-   ['Важные детали',r=>r.info],['До осмотра',r=>r.check],
+   ['Важные детали',r=>r.info],['До осмотра',sellerQuestions],
    ['Станция',r=>r.near?.stationName?dist(r.near.station)+' · '+r.near.stationName:'Уточнить'],
    ['До школы',r=>dist(r.near?.school)],['До магазина',r=>dist(r.near?.shop)],
    ['Кадастровый номер',r=>checks.state(r).cad||'Нужен номер'],

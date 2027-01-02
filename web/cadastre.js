@@ -22,7 +22,7 @@ window.cadastreView=function({db,checks,esc,ico,link,dialog}){
     <button data-cad-pick="yes"><i aria-hidden="true">№</i> С номером <b></b></button>
     <button data-cad-pick="no"><i aria-hidden="true">?</i> Без номера <b></b></button>
    </div>
-   <p>${db.demo?'Учебные метки. Номера вводятся вручную.':'Метки по объявлениям. Границы не показаны.'}</p>`;
+   <button type="button" data-action="layers" id="openParcelLayers">Границы и ЗОУИТ</button>`;
  function update(mode,rows){
     const on=!!mode;
     map.classList.toggle('cadMode',on);
@@ -64,10 +64,10 @@ window.cadastreView=function({db,checks,esc,ico,link,dialog}){
     const go=(route,title,text,icon)=>link(nspd+route,
        `${ico(icon)}<span><b>${title}</b><small>${text}</small></span><strong aria-hidden="true">↗</strong>`,'cadResource');
     dialog('Где искать землю',`<div class="landSearch">
-      <div class="cadBanner"><span>${glyph}</span><div><b>Сервисы НСПД</b><p>Выберите регион на открывшейся карте. Данные в Atlas переносятся вручную.</p></div></div>
+      <div class="cadBanner"><span>${glyph}</span><div><b>Сервисы НСПД</b><p>В разделе «Все слои» проверьте ЗОУИТ. Для наложения в Atlas загрузите отдельные файлы границ и зон.</p></div></div>
       ${go('construction-nspd','Земля для стройки','Посмотреть территории, подобранные для жилищного строительства.','house')}
       ${go('land-nspd','Земля просто','Искать государственные и муниципальные участки.','land-plot')}
-      ${go('map','Публичная кадастровая карта','Сверить номер, границы, категорию земли и разрешённое использование.','map')}
+      ${go('map','Публичная кадастровая карта','Сверить номер, границы, ВРИ и зоны с особыми условиями использования территории.','map')}
       <aside>${ico('info')}<div><b>Если участок пустует</b><p>Заросли, отсутствие дома или контура на карте не подтверждают, что земля свободна. Уточните права и ограничения в ЕГРН и возможность предоставления в местной администрации.</p></div></aside>
       <button data-action="checkFilter" class="secondary">Сверить документы в Atlas ${ico('chevron-right')}</button>
     </div>`,'cadDialog');

@@ -1,0 +1,75 @@
+/* Boundaries are independent of the availability of a number on a listing. */
+#flatPolygons{position:absolute;overflow:hidden;pointer-events:none}
+.layerMark{display:inline-block;position:relative;width:17px;height:15px;flex:none;transform:skew(-9deg);border:2px solid #175ada;border-radius:2px;background:#ddecff}
+.layerMark.zones{border:2px dashed #ba470d;background:#ffdec9}
+.layerMark:not(.parcels,.zones)::after{content:"";position:absolute;width:22px;left:-4px;top:4px;height:4px;transform:rotate(29deg);background:#ffab68;border:1px solid #ce5300}
+#openParcelLayers,.cardLayers,#compactLayers{font-size:.84rem;font-weight:650;align-items:center;gap:9px;color:var(--cad-dark)}
+#openParcelLayers,.cardLayers{display:flex;justify-content:flex-start;width:100%;min-height:39px;margin-top:7px;padding:6px 9px;border-radius:9px;background:#edf3ff}
+#openParcelLayers:hover,.cardLayers:hover{background:#e1ecff}
+#openParcelLayers strong{font-size:.8rem;margin-left:auto;display:flex;align-items:center;gap:6px}
+#openParcelLayers strong span{font-size:.8rem;padding:1px 7px;background:#d0e3ff;border-radius:6px}
+#openParcelLayers .dot-zones{background:#ffe0c7;color:#92380b}
+#openParcelLayers strong span.isOff{color:#536072;background:#e0e5ea;text-decoration:line-through}
+.cardLayers{margin:-4px 0 14px;background:white;border:1px solid var(--cad-line);padding-inline:14px}
+.cardLayers .ico{margin-left:auto;width:16px}
+#compactLayers{display:none}
+#mapArea.sampleContours::after{content:"Учебные контуры";display:block;position:absolute;bottom:5px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:2;white-space:nowrap;border-radius:5px;padding:3px 7px;background:#142b49ed;color:white;font-size:.69rem;line-height:1.3}
+#modal.parcelDialog{width:min(520px,calc(100% - 24px))}
+.layerBody{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;padding:18px 22px 24px;font-size:.93rem;color:#263953;line-height:1.45;overflow-wrap:anywhere}
+.layerBody p{margin:0}
+.layerBody small,.portalRow small{display:block;font-size:.81rem;line-height:1.44;color:#53657a}
+.fileLayer{display:flex;align-items:center;gap:6px;padding:13px;border:1px solid #d7e2ed;border-radius:13px}
+.fileLayer>div{flex:1}
+.fileLayer .layerMark{margin-right:8px;vertical-align:-1px}
+.fileLayer small{margin-top:3px}
+.fileLayer button,.lotMatch button,.portalPoint{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-size:.86rem;font-weight:650;color:var(--cad-dark);background:var(--cad-pale);min-height:40px;padding:7px 10px;text-decoration:none}
+.fileLayer button[aria-pressed="true"]{background:#174ec2;color:white}
+.fileLayer [data-remove]{background:#f5f6f8;color:#586270}
+.fileLayer button:hover,.portalPoint:hover{box-shadow:inset 0 0 0 1px var(--cad-blue)}
+.layerBody .exampleWarning,.lotMatch{font-size:.88rem;line-height:1.46;border-radius:10px;background:#fff5df;color:#734100;padding:12px}
+.lotMatch{display:block;text-align:left}
+.lotMatch b{display:block}
+.portalRow{border-top:1px solid #dce3eb;padding-top:13px}
+.portalRow small{margin-top:8px}
+#layerError:empty{display:none}
+#layerError{color:#ad3400;font-size:.875rem}
+.lotTitle,.coverage>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lotTitle b{font-size:1.13rem;color:var(--cad-dark);font-variant-numeric:tabular-nums}
+.coverage{padding:16px;display:grid;gap:7px;background:#fff2e8;border-radius:13px;color:#812b08}
+.coverage>b{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.coverage meter{display:block;width:100%;height:13px;border:none;background:#ffdac7;border-radius:10px;overflow:hidden}
+.coverage meter::-webkit-meter-bar{background:#ffdac7;border:0}
+.coverage meter::-webkit-meter-optimum-value{background:#e4501d}
+.coverage meter::-moz-meter-bar{background:#e4501d}
+.coverage>div{font-size:.88rem;flex-wrap:nowrap}
+.coverage strong{white-space:nowrap}
+@media(max-width:535px){
+ .layerBody{gap:11px;padding:13px;font-size:.88rem}
+ .fileLayer{flex-wrap:wrap;padding:10px;gap:6px}
+ .fileLayer>div{min-width:110px}
+ .fileLayer:has([data-remove])>div{flex-basis:100%}
+ .fileLayer:has([data-remove]) button{flex:1}
+ .fileLayer button{font-size:.8rem;padding:5px 7px}
+ .fileLayer small{font-size:.76rem}
+ #openParcelLayers{font-size:.8rem;padding-inline:8px;min-height:35px}
+ #openParcelLayers strong{font-size:.75rem}
+ .lotTitle b{font-size:1rem}
+}
+@media(max-height:600px){
+ .cadMode:not(.detail) #openParcelLayers{margin-top:0;min-height:29px;font-size:.78rem;padding:5px 6px;white-space:nowrap}
+ #openParcelLayers .layerMark,#openParcelLayers strong{display:none}
+ .cadMode:not(.detail):not(.placing) #mapArea:is([data-mode="3d"],[data-mode=sat],[data-mode=height]) #compactLayers{display:flex;position:absolute;left:8px;bottom:112px;z-index:4;min-height:33px;padding:6px 9px}
+ #mapArea.sampleContours::after{font-size:.62rem;bottom:1px}
+}
+@media(max-height:600px) and (min-width:492px) and (max-width:810px){
+ #cadPanel .cadCaption strong{display:none}
+ #cadPanel .cadKeys i{display:none}
+ .cadMode:not(.detail) #openParcelLayers{justify-content:center}
+}
+@media(min-width:492px) and (max-height:480px){
+ .cadMode:not(.detail) #openParcelLayers{order:-1;font-size:.74rem;min-height:26px}
+ .cadMode:not(.detail):not(.placing) #mapArea:is([data-mode="3d"],[data-mode=sat],[data-mode=height]) #compactLayers{bottom:auto;top:105px}
+}
+@media(max-height:355px) and (min-width:492px){
+ .cadMode:not(.detail) #cadPanel .cadCaption{display:none}
+}

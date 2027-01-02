@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {PNG} from 'pngjs';
 const window={};
 const ctx=vm.createContext({window,URL});
-for(const file of ['listings','land-check','land-panel','import','avito','compare','cadastre','places','app','atlas']){
+for(const file of ['listings','land-check','land-panel','import','avito','compare','cadastre','places','parcel-map','parcel-geometry','parcel-layers','vendor/polygon-clipping.min','app','atlas']){
  const raw=await readFile('web/'+file+'.js','utf8');
  const script=new vm.Script(raw);
  if(['listings','land-check','land-panel','import','avito','compare'].includes(file))script.runInContext(ctx);
@@ -13,10 +13,10 @@ for(const file of ['listings','land-check','land-panel','import','avito','compar
 // The static checks must also catch a missing or empty entry point.
 const index=fs.readFileSync('web/index.html','utf8');
 assert.match(index,/id=["']mapArea["']/);
-for(const file of ['listings','land-check','land-panel','import','avito','compare','cadastre','places','app','atlas']){
+for(const file of ['listings','land-check','land-panel','import','avito','compare','cadastre','places','parcel-map','parcel-geometry','parcel-layers','vendor/polygon-clipping.min','app','atlas']){
  assert(index.includes(file+'.js'),'Missing entry script '+file);
 }
-for(const style of ['touch.css','cadastre.css'])assert(index.includes(style)&&fs.existsSync('web/'+style));
+for(const style of ['touch.css','cadastre.css','parcel-layers.css'])assert(index.includes(style)&&fs.existsSync('web/'+style));
 const {LAND:db,landImport:reader,avitoReader}=window;
 assert(!db.received,'Public demo must not ship with personal shares');
 const sampleURL='https://www.avito.ru/demo/zemelnye_uchastki/parcel_00000001';

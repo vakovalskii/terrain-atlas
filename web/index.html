@@ -15,12 +15,17 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="cadastre.css">
+<link rel="stylesheet" href="parcel-layers.css">
 <script defer src="listings.js"></script>
 <script defer src="vendor/maplibre-gl-csp.js"></script>
 <script defer src="atlas.js"></script>
 <script defer src="land-check.js"></script>
 <script defer src="land-panel.js"></script>
 <script defer src="cadastre.js"></script>
+<script defer src="vendor/polygon-clipping.min.js"></script>
+<script defer src="parcel-geometry.js"></script>
+<script defer src="parcel-map.js"></script>
+<script defer src="parcel-layers.js"></script>
 <script defer src="places.js"></script>
 <script defer src="import.js"></script>
 <script defer src="compare.js"></script>
@@ -69,11 +74,12 @@
 <button data-mode="sat" aria-pressed="false" data-icon="satellite">Спутник</button>
 <button data-mode="height" aria-pressed="false" data-icon="mountain" title="Цвета высот и горизонтали, в том числе в 3D">Высоты</button>
 <button data-mode="3d" aria-pressed="false" data-icon="box" title="Показать высоты в 3D или вернуться к плоскому виду">3D</button>
-<button id="cadToggle" aria-pressed="false" aria-controls="cadPanel" aria-label="Кадастр · НСПД" title="Кадастр · выделить участки с номером на карте">НСПД</button>
+<button id="cadToggle" aria-pressed="false" aria-controls="cadPanel" aria-label="Кадастр · НСПД" title="Кадастр · номера, границы участков и охранные зоны">НСПД</button>
 </div>
 <button class="iconBtn surface" id="full" title="Карта на весь экран" aria-label="Карта на весь экран" data-icon="maximize"></button>
 </div>
 <section class="surface" id="cadPanel" aria-label="Кадастровые номера" hidden></section>
+<button id="compactLayers" class="surface" data-action="layers">Границы и ЗОУИТ</button>
 <div id="placeTools" class="surface">
  <span id="placePrompt" role="status" hidden>Нажмите на карту</span>
  <button id="placeAdd" type="button" aria-pressed="false">Отметить место</button>

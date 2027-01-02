@@ -24,6 +24,8 @@
 
 ## Компоненты
 
+- [polygon-clipping 0.15.7](https://www.npmjs.com/package/polygon-clipping/v/0.15.7) считает пересечения и объединения полигонов. Локальная сборка UMD взята из пакета без ссылки на отладочную карту. [Условия MIT](../web/vendor/polygon-clipping-LICENSE.md).
+
 - [MapLibre GL JS](../web/vendor/maplibre-LICENSE.txt) отвечает за рендеринг карты.
 - [PDF.js](https://mozilla.github.io/pdf.js/) версии 6.5.438 читает текстовый слой выбранного PDF в браузере. В `web/vendor/` лежат исходные сборки `build/pdf.min.mjs` и `build/pdf.worker.min.mjs` из пакета `pdfjs-dist`. [Лицензия Apache 2.0](../web/vendor/pdfjs-LICENSE.txt).
 - [Lucide](../web/vendor/lucide-LICENSE.txt) используется для значков.

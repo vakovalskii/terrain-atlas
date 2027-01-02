@@ -101,7 +101,10 @@
  }});
  const places=window.landPlaces({db,load,store,esc,ico,dialog,link,toast,locate:point=>atlas.focus({point:[point[1],point[0]]})});
  const cadastre=window.cadastreView({db,checks,esc,ico,link,dialog});
- const buildCompact=window.landCompare?.({byId,addr,area,heart:r=>heart(r),thumb,money,unit,dist,esc,checks,badge,sourceButton,cost:r=>cost(r),dialog,icon:ico,changeSort,toast,empty});
+ const outlines=window.parcelLayers({db,checks,dialog,esc,link,toast,
+    position:()=>atlas.position(),enable:()=>{if(!filter.cadastre)setCadastre('all');expandSheet(false)}});
+ const sellerQuestions=r=>[r.check,outlines.seller].filter(Boolean).join(' ');
+ const buildCompact=window.landCompare?.({sellerQuestions,byId,addr,area,heart:r=>heart(r),thumb,money,unit,dist,esc,checks,badge,sourceButton,cost:r=>cost(r),dialog,icon:ico,changeSort,toast,empty});
  const inbox=window.landInbox?.({db,checks,esc,addr,money,area,fmt,unit,cost,dist,toast,dialog,modal,link,icon:ico,byId,load,store,sourceButton,fitsArea,areaRange});
  function fitsHome(r){
    const s=checks.state(r);
@@ -170,6 +173,7 @@
     const any=cards.filter(r=>matched(r,true));
     visible=any.filter(r=>matched(r)).sort(sortRows);
     if(!filter.cadastre)places.cancel();
+    outlines.toggle(!!filter.cadastre);
     cadastre.update(filter.cadastre,filter.cadastre?cards.filter(r=>matched(r,false,filter,true)):[]);
     const nums={all:any.length,home:any.filter(fitsHome).length,target:any.filter(nearCenter).length};
     const chips={all:'Все',home:'ИЖС',target:'До 2 км'};
@@ -456,9 +460,10 @@
 
  function gasCheck(r){
    const ask='Где проходит ближайший газопровод и кому он принадлежит? Есть ли уже подключение на участке?';
-   const which=r.cad?'Подтвердите, пожалуйста, кадастровый номер '+r.cad+'.':'Пришлите, пожалуйста, кадастровый номер участка.';
-   const request='Здравствуйте! Интересует участок по адресу '+r.address+' ('+area(r.area)+'). '+which+' '+ask+' Если есть технические условия, схема или акт подключения, можете прислать их без личных данных?';
-   dialog('Как проверить газ',`<div class="textBlock">
+   const cad=checks.state(r).cad;
+   const which=cad?'Подтвердите, пожалуйста, кадастровый номер '+cad+'.':'Пришлите, пожалуйста, кадастровый номер участка.';
+   const request='Здравствуйте! Интересует участок по адресу '+r.address+' ('+area(r.area)+'). '+which+' '+outlines.seller+' '+ask+' Если есть технические условия, схема или акт подключения, можете прислать их без личных данных?';
+   dialog('Вопросы продавцу и проверка газа',`<div class="textBlock">
      <div><h3>${esc(addr(r))} · ${area(r.area)}</h3><p>Газ по объявлению — ${esc(r.gas.toLowerCase())}. Документов для проверки у нас нет.</p></div>
      <label for="gasRequest"><b>Вопросы продавцу</b></label>
      <textarea rows="6" id="gasRequest">${esc(request)}</textarea>
@@ -488,6 +493,7 @@
       <div class="props">${area(r.area)} <em>·</em> ${esc(r.purpose||'ВРИ не указан')} <em>·</em> ${r.dist?dist(r.dist)+' от центра':'Уточнить место'}</div>
       <div class="linePrice"><span class="price">${money(r.price)}</span><span>${unit(r)}</span></div>
       ${cadastre.spot(r)}
+      <button type="button" class="cardLayers" data-action="layers" data-id="${r.id}"><span class="layerMark"></span>Границы и ЗОУИТ ${ico('chevron-right')}</button>
       ${gallery(r)}
       <div class="actionRow"><button class="secondary" data-action="satellite">${ico('satellite')}Спутник</button><button data-action="view3" class="secondary">${ico('box')}3D</button><button class="secondary" data-action="panorama">${ico('view')}Street View</button></div>
       ${marks(r)}
@@ -496,7 +502,7 @@
       <div class="openOriginal"><button class="primary" data-action="read" data-id="${r.id}">${ico('file-text')}${r.demo?'Описание':'Читать объявление'}</button>${r.photos?.length?`<button class="secondary" data-action="zoomPic">${ico('images')} ${r.demo?'Профиль':r.photos.length+' фото'}</button>`:''}</div>
       ${photoReview(r)}
       ${fold(r.demo?'Условия примера':'Текст продавца',listingText(r))}
-      <div class="insight"><strong>${ico('clipboard-list')} Перед просмотром</strong><p>${esc(r.info)}</p><p class="ask">${esc(r.check)}</p></div>
+      <div class="insight"><strong>${ico('clipboard-list')} Перед просмотром</strong><p>${esc(r.info)}</p><p class="ask">${esc(sellerQuestions(r))}</p><button class="textLink" data-action="gasCheck" data-id="${r.id}">Вопросы продавцу →</button></div>
       <div class="budget"><span>Земля + дом</span><strong>${cost(r)}</strong></div>
       <p class="hint">Условный пример с домом за 12 млн ₽. Подготовка, сети и оформление оплачиваются отдельно.</p>
       ${fold('Высота и рельеф',`<p class="hint">${r.alt==null?'Слишком приблизительная метка.':('У отметки около '+r.alt+' м над уровнем моря.')} Модель поверхности учитывает здания и деревья. Шаг около 30 м. Уклон внутри участка и уровень грунтовых вод требуют выезда.</p><button class="textLink" data-action="height">${ico('mountain')} Карта высот</button>
@@ -561,7 +567,7 @@
      <td>${esc(checks.utilityLabel(r,checks.state(r).gas))}<small>${r.flatDry?'Ровный и сухой по тексту':'Рельеф или сухость уточнить'}</small></td>
      <td>${r.alt!=null?'≈ '+r.alt+' м':'—'}</td>
      <td>${sourceButton(r,r.id,'На ЦИАН','sourceTextLink')}<button class="tableLink" data-action="read" data-id="${r.id}">${r.demo?'Схема и профиль':(r.photos?.length||0)+' фото · текст'}</button>${r.review?'<small>'+esc(r.review.title)+'</small>':''}</td>
-     <td>${cost(r)}</td><td class="concern">${esc(r.info)}<small>${esc(r.check)}</small></td>
+     <td>${cost(r)}</td><td class="concern">${esc(r.info)}<small>${esc(sellerQuestions(r))}</small></td>
      <td>${val(r.dist)}</td><td>${val(near?.station)}<small>${esc(near?.stationName)}</small></td><td>${val(near?.bus)}</td><td>${val(near?.shop)}</td><td>${val(near?.school)}</td>
      <td>${esc(r.power)}</td><td>${esc(checks.utilityLabel(r,checks.state(r).water))}</td>
      <td>${r.date?stamp(r.date):'Группа'}</td><td>${[r.id,...r.copies||[]].map(id=>'<small>'+(sourceButton(r,id,'№ '+id,'sourceTextLink')||'№ '+id)+'</small>').join('')}</td></tr>`;
@@ -694,6 +700,12 @@
    if(modal.open)modal.close();
     const layer=h.match(/^cadastre(?:\/(yes|no))?(?:\/(\d{1,12}))?$/);
     const verify=h.match(/^nspd\/(\d{1,12})$/);
+    if(h==='cadastre/layers'||(h==='cadastre/example'&&db.demo)){
+       from='';setPage('map');full(false);back(true,false);filter={...initial(),cadastre:'all'};
+       refresh(true);
+       if(h==='cadastre/example')outlines.demo();else outlines.manage();
+       return;
+    }
     if(h==='cadastre/find'){
        from='';setPage('map');full(false);back(true,false);filter={...initial(),cadastre:'all'};
        refresh(true);cadastre.findLand();return;
@@ -749,7 +761,7 @@
  modal.addEventListener('close',()=>{
     if(modal.open)return;
     $('modalBody').replaceChildren();
-    if(location.hash==='#cadastre/find')changeHash(cadastre.hash(filter.cadastre,current),true);
+    if(['#cadastre/find','#cadastre/layers'].includes(location.hash))changeHash(cadastre.hash(filter.cadastre,current),true);
     if(current&&location.hash==='#nspd/'+current.id)changeHash(cadastre.hash(filter.cadastre,current),true);
  });
  modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)modal.close()}});
@@ -779,6 +791,7 @@
       case 'filter':settings();break;
       case 'checkFilter':screenFilters();break;
       case 'findLand':cadastre.findLand();break;
+      case 'layers':outlines.manage(r);break;
       case 'cadMap':setCadastre('all');break;
       case 'checkLand':if(r)checks.edit(r);break;
       case 'satellite':satelliteView();break;
@@ -815,7 +828,7 @@
  });
  window.addEventListener('popstate',route);
  agents();refresh();
- atlas=window.makeAtlas({places,cadActive:()=>!!filter.cadastre,hasNumber:cadastre.hasNumber,parcel:cadastre.pin,
+ atlas=window.makeAtlas({places,outlines,cadActive:()=>!!filter.cadastre,hasNumber:cadastre.hasNumber,parcel:cadastre.pin,
     icon:ico,toast,title:addr,area,money,pricePin,favorite:fav,highlight,open:openItem,group,zoomPhoto:satelliteView,external3D,back:(doFit=true)=>{from='';back(doFit)}});
  atlas.choose(visible,null);
  if(location.hash)route();

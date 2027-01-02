@@ -4,11 +4,12 @@
   "private": true,
   "description": "3D terrain map and offline land comparison demo",
   "scripts": {
-    "test": "node tests/check.mjs && node tests/land.mjs",
+    "test": "node tests/check.mjs && node tests/land.mjs && node tests/geometry.mjs",
     "test:browser": "node tests/browser.mjs",
     "start": "python3 serve.py --open",
     "test:cadastre": "node tests/cadastre.mjs",
     "test:land": "node tests/land-browser.mjs",
+    "test:layers": "node tests/parcel-layers.mjs",
     "test:touch": "node tests/touch.mjs"
   },
   "devDependencies": {
